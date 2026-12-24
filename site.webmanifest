@@ -1,0 +1,13 @@
+{
+  "name": "Love Phone Era · 爱机时代",
+  "short_name": "Love Phone Era",
+  "description": "Certified pre-loved phones and accessories across Southeast Asia",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F4EFE4",
+  "theme_color": "#2E2620",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
