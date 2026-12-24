@@ -122,6 +122,36 @@ function formatPrice(usd) {
 function waUrl(message) {
   return "https://wa.me/" + SITE_CONFIG.whatsappNumber + "?text=" + encodeURIComponent(message);
 }
+
+/* ---------- SEO: 单品 URL 与动态元信息 ---------- */
+const DEFAULT_META = {
+  title: document.title,
+  description: (document.querySelector('meta[name="description"]') || {}).content || ""
+};
+function setMetaDescription(text) {
+  const m = document.querySelector('meta[name="description"]');
+  if (m) m.content = text;
+}
+function updateProductMeta(p) {
+  if (!p) {
+    document.title = DEFAULT_META.title;
+    setMetaDescription(DEFAULT_META.description);
+    return;
+  }
+  document.title = `${p.name.en} ${p.variant.en} · Grade ${p.grade} · $${p.price} | Love Phone Era`;
+  setMetaDescription(`${p.name.en} (${p.variant.en}), Grade ${p.grade}${p.battery !== null ? `, battery health ${p.battery}%` : ""}, $${p.price} USD, ${p.warranty} warranty. ${p.note.en} 42-point inspected, shipped across Southeast Asia.`);
+}
+function syncUrlForProduct(p, push) {
+  try {
+    const params = new URLSearchParams(location.search);
+    if (p) params.set("sku", p.sku);
+    else params.delete("sku");
+    const qs = params.toString();
+    const url = location.pathname + (qs ? "?" + qs : "") + location.hash;
+    if (push) history.pushState({ sku: p ? p.sku : null }, "", url);
+    else history.replaceState({ sku: p ? p.sku : null }, "", url);
+  } catch (_) { /* history unavailable */ }
+}
 function showToast(message) {
   const el = document.getElementById("toast");
   el.textContent = message;
@@ -271,7 +301,7 @@ function renderGrid() {
       </div>
       <div class="product-body">
         <div class="product-meta-row"><span>${p.sku}</span><span>${battery}</span></div>
-        <h3 class="product-title" data-action="detail">${p.name[state.lang]}</h3>
+        <h3 class="product-title"><a href="?sku=${encodeURIComponent(p.sku)}" data-action="detail" aria-label="${p.name[state.lang]} · ${p.variant[state.lang]}">${p.name[state.lang]}</a></h3>
         <p class="product-variant">${p.variant[state.lang]}</p>
         <div class="product-bottom">
           <div class="product-price">${formatPrice(p.price)}<small>${state.currency} · ${state.lang === "zh" ? "参考价" : "indicative"}</small></div>
@@ -297,10 +327,14 @@ function resetFilters() {
 }
 
 /* ---------- 详情弹窗 ---------- */
-function openModal(id) {
+function openModal(id, updateHistory = true) {
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return;
   state.activeProduct = p;
+  updateProductMeta(p);
+  if (updateHistory && new URLSearchParams(location.search).get("sku") !== p.sku) {
+    syncUrlForProduct(p, true);
+  }
   const badge = p.grade === "NEW" ? `<span class="badge badge-new">NEW</span>` : `<span class="badge badge-grade">${t("grade")} ${p.grade}</span>`;
   document.getElementById("modalVisual").innerHTML = renderDeviceSVG(p);
   document.getElementById("modalBadges").innerHTML = `<div class="media-badges" style="position:static;margin-bottom:6px">${badge}</div>`;
@@ -323,10 +357,14 @@ function openModal(id) {
   document.body.style.overflow = "hidden";
   document.getElementById("closeModal").focus();
 }
-function closeModal() {
+function closeModal(updateHistory = true) {
   document.getElementById("modalOverlay").hidden = true;
   state.activeProduct = null;
+  updateProductMeta(null);
   document.body.style.overflow = "";
+  if (updateHistory && new URLSearchParams(location.search).has("sku")) {
+    syncUrlForProduct(null, false);
+  }
 }
 
 /* ---------- 询盘清单 / Drawer ---------- */
@@ -450,6 +488,7 @@ function applyI18n() {
   if (previous) countrySel.value = previous;
   document.querySelectorAll("#inquiryForm .field [data-error]").forEach(e => { e.textContent = ""; });
   document.querySelectorAll("#inquiryForm .field").forEach(e => e.classList.remove("invalid"));
+  updateProductMeta(state.activeProduct);
 }
 
 function renderSelects() {
@@ -468,15 +507,38 @@ function updateWaLinks() {
 
 /* ---------- 初始化 ---------- */
 function init() {
+  const params = new URLSearchParams(location.search);
+  const q = params.get("q");
+  const cat = params.get("cat");
+  const sku = params.get("sku");
+  if (q) state.search = q.trim();
+  if (cat && ["all", "phones", "accessories", "A+", "under300"].includes(cat)) state.category = cat;
+
   const featured = PRODUCTS[0];
   document.getElementById("heroVisual").innerHTML = renderDeviceSVG(featured);
   document.getElementById("heroPrice").textContent = formatPrice(featured.price);
   document.getElementById("mobilePrice").textContent = formatPrice(featured.price);
+  document.getElementById("searchInput").value = state.search;
   renderSelects();
   applyI18n();
   updateWaLinks();
-  renderGrid();
+  setFilter(state.category, state.brand);
   renderShortlist();
+
+  if (sku) {
+    const target = PRODUCTS.find(p => p.sku === sku || p.id === sku);
+    if (target) openModal(target.id, false);
+  }
+  window.addEventListener("popstate", () => {
+    const p = new URLSearchParams(location.search);
+    const targetSku = p.get("sku");
+    if (targetSku) {
+      const target = PRODUCTS.find(x => x.sku === targetSku || x.id === targetSku);
+      if (target) openModal(target.id, false);
+    } else if (state.activeProduct) {
+      closeModal(false);
+    }
+  });
 
   document.querySelectorAll(".lang-switch button").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -540,7 +602,7 @@ function init() {
     if (!p) return;
     const action = actionEl.dataset.action;
     if (action === "reset") { resetFilters(); return; }
-    if (action === "detail") openModal(id);
+    if (action === "detail") { e.preventDefault(); openModal(id); }
     if (action === "shortlist") toggleShortlist(id);
     if (action === "wa") {
       window.open(waUrl(t("waProduct", p, formatPrice(p.price))), "_blank", "noopener");

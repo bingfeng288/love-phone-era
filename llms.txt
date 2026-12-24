@@ -1,0 +1,62 @@
+# Love Phone Era
+
+> Certified pre-loved smartphones and accessories for Southeast Asia. 42-point inspected, verified battery health, honest grading, 12-month warranty, tracked delivery to 6 countries.
+
+## Entity facts
+- Legal / brand name: Love Phone Era (爱机时代)
+- Website: https://e.one-person-testing.top/
+- WhatsApp: +86 18336972050
+- Ships to: Singapore, Malaysia, Thailand, Vietnam, Philippines, Indonesia
+- Dispatch origin: Singapore
+- Inspection: 42-point hardware check (display, camera, sensors, speaker, network)
+- Battery: real cycle count and capacity published; A+ >= 90%, A >= 85%, B >= 80%
+- Warranty: 12 months on most phones; 6 months on iPhone 12 128GB and AirPods Pro 2; 3 months on MagSafe Leather Case
+- Payment: cash on delivery and bank transfer; tracked shipping
+- Sourcing: custom model sourcing with quote and stock photo on WhatsApp, average reply within 2 hours
+- Reference currency: USD (SGD / MYR / THB / VND / PHP / IDR indicative conversions on site)
+
+## Current inventory (12 SKUs)
+
+- [iPhone 15 Pro 256GB Natural Titanium](https://e.one-person-testing.top/?sku=LPE-IP15P-256-NT) — Grade A+, battery 94%, $689 USD, 12 months warranty, 3 in stock (SKU LPE-IP15P-256-NT)
+- [iPhone 14 128GB Midnight](https://e.one-person-testing.top/?sku=LPE-IP14-128-MD) — Grade A, battery 89%, $439 USD, 12 months warranty, 5 in stock (SKU LPE-IP14-128-MD)
+- [Galaxy S24 Ultra 256GB Titanium Gray](https://e.one-person-testing.top/?sku=LPE-S24U-256-TG) — Grade A+, battery 96%, $719 USD, 12 months warranty, 2 in stock (SKU LPE-S24U-256-TG)
+- [iPhone 13 128GB Starlight](https://e.one-person-testing.top/?sku=LPE-IP13-128-ST) — Grade A, battery 87%, $329 USD, 12 months warranty, 7 in stock (SKU LPE-IP13-128-ST)
+- [Galaxy Z Flip5 256GB Mint · Foldable](https://e.one-person-testing.top/?sku=LPE-ZF5-256-MT) — Grade A, battery 90%, $469 USD, 12 months warranty, 2 in stock (SKU LPE-ZF5-256-MT)
+- [AirPods Pro 2 (USB-C) Certified Refurbished](https://e.one-person-testing.top/?sku=LPE-APP2-USBC) — Grade A+, battery 92%, $139 USD, 6 months warranty, 6 in stock (SKU LPE-APP2-USBC)
+- [Anker 735 Charger 65W GaN · 3 Ports · New](https://e.one-person-testing.top/?sku=LPE-ANKER-735) — Grade NEW, $39 USD, 12 months warranty, 14 in stock (SKU LPE-ANKER-735)
+- [MagSafe Leather Case Espresso · Genuine Leather](https://e.one-person-testing.top/?sku=LPE-MAGSAFE-LEA) — Grade A+, $29 USD, 3 months warranty, 9 in stock (SKU LPE-MAGSAFE-LEA)
+- [iPhone 15 128GB Blue · 蓝色](https://e.one-person-testing.top/?sku=LPE-IP15-128-BL) — Grade B, battery 83%, $499 USD, 12 months warranty, 4 in stock (SKU LPE-IP15-128-BL)
+- [Galaxy S23 256GB Phantom Green](https://e.one-person-testing.top/?sku=LPE-S23-256-GR) — Grade A, battery 88%, $389 USD, 12 months warranty, 3 in stock (SKU LPE-S23-256-GR)
+- [Anker 20W USB-C Adapter Compact · New](https://e.one-person-testing.top/?sku=LPE-ANKER-PD20) — Grade NEW, $19 USD, 12 months warranty, 22 in stock (SKU LPE-ANKER-PD20)
+- [iPhone 12 128GB Black · 黑色](https://e.one-person-testing.top/?sku=LPE-IP12-128-BK) — Grade B, battery 81%, $259 USD, 6 months warranty, 8 in stock (SKU LPE-IP12-128-BK)
+
+## Frequently asked questions
+
+### Where does Love Phone Era ship?
+We ship tracked orders to six Southeast Asian markets: Singapore, Malaysia, Thailand, Vietnam, Philippines and Indonesia. Dispatched from Singapore.
+
+### What does the 42-point inspection cover?
+Every unit is tested across display, camera, sensors, speaker, network and core functions before listing. Results are logged and the exact battery reading is published on each listing.
+
+### How is battery health verified and what are the minimums?
+We publish the real cycle count and capacity rather than estimates. Grade A+ requires battery health of at least 90%, Grade A at least 85%, and Grade B at least 80%.
+
+### What is the difference between Grade A+, A and B?
+Grade A+ is like new with zero visible marks. Grade A has light wear such as minor hairlines. Grade B has visible cosmetic wear but is fully functional. Every listing includes a condition note and real device photos.
+
+### What warranty is included?
+Most phones include a 12-month warranty; selected items (iPhone 12 128GB and AirPods Pro 2) include 6 months, and the MagSafe Leather Case includes 3 months. Local claim support is available across all six SEA markets.
+
+### Can I pay cash on delivery?
+Yes. Cash on delivery and bank transfer are both supported, with full tracking on every order.
+
+### Are the phones unlocked and dual SIM?
+Phones listed are unlocked. Dual SIM support (nano-SIM or eSIM, depending on model) is specified in each product's full specifications.
+
+### Can you source a model that is not listed?
+Yes. Send us the model, storage and budget via the inquiry form or WhatsApp. We reply on WhatsApp with a real quote and stock photo, typically within 2 hours.
+
+## Machine-readable data
+- JSON-LD embedded in index.html (Organization, WebSite, ItemList, Product, FAQPage)
+- Sitemap: https://e.one-person-testing.top/sitemap.xml
+- Robots: https://e.one-person-testing.top/robots.txt

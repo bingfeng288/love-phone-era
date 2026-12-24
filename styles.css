@@ -503,8 +503,8 @@ img { max-width: 100%; display: block; }
   .category-row { grid-template-columns: repeat(2, 1fr); }
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .product-media { height: 190px; }
-  .catalog, .trust, .lead { padding: 48px 0; }
-  .trust h2, .lead-copy h2 { font-size: 28px; }
+  .catalog, .trust, .lead, .faq { padding: 48px 0; }
+  .trust h2, .lead-copy h2, .faq h2 { font-size: 28px; }
   .section-head h2 { font-size: 26px; }
   .form-card { padding: 22px; }
   .form-row { grid-template-columns: 1fr; }
@@ -535,6 +535,29 @@ img { max-width: 100%; display: block; }
   .footer-cols { grid-template-columns: 1fr 1fr; }
   .announce { font-size: 11px; }
 }
+/* FAQ — structured Q&A for SEO / GEO */
+.faq { padding: 72px 0; background: var(--surface); border-top: 1px solid var(--border); }
+.faq h2 { margin: 8px 0 28px; font-size: 32px; letter-spacing: -0.02em; }
+.faq-list { max-width: 880px; border-top: 1px solid var(--border); }
+.faq-item { border-bottom: 1px solid var(--border); }
+.faq-item summary {
+  list-style: none; cursor: pointer; position: relative;
+  padding: 18px 36px 18px 0; font-size: 15px; font-weight: 600;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: "+"; position: absolute; right: 4px; top: 15px;
+  font-size: 20px; font-weight: 400; color: var(--accent);
+}
+.faq-item[open] summary::after { content: "−"; }
+.faq-item p {
+  margin: 0; padding: 0 40px 18px 0;
+  color: var(--ink-soft); font-size: 14px; line-height: 1.7;
+}
+.noscript-catalog { margin-top: 20px; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.noscript-catalog ul { margin: 0; padding-left: 20px; }
+.noscript-catalog li { margin: 6px 0; font-size: 14px; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
