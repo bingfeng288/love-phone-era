@@ -16,6 +16,7 @@ const opened = [];
 window.open = (url) => { opened.push(url); return null; };
 const bundle = [
   fs.readFileSync(path.join(dir, "products.js"), "utf8"),
+  fs.readFileSync(path.join(dir, "paypal.js"), "utf8"),
   fs.readFileSync(path.join(dir, "app.js"), "utf8"),
   "window.PRODUCTS = PRODUCTS; window.CURRENCIES = CURRENCIES; window.SEA_COUNTRIES = SEA_COUNTRIES;"
 ].join("\n");

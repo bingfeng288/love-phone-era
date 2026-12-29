@@ -13,7 +13,8 @@ const sitemap = fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8");
 const robots = fs.readFileSync(path.join(dir, "robots.txt"), "utf8");
 const llms = fs.readFileSync(path.join(dir, "llms.txt"), "utf8");
 const catalog = fs.readFileSync(path.join(dir, "products.js"), "utf8");
-const bundle = fs.readFileSync(path.join(dir, "app.js"), "utf8");
+const bundle = fs.readFileSync(path.join(dir, "paypal.js"), "utf8") + "\n" +
+  fs.readFileSync(path.join(dir, "app.js"), "utf8");
 const { PRODUCTS } = vm.runInNewContext(catalog + "; ({ PRODUCTS })");
 
 let pass = 0;

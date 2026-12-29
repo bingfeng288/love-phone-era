@@ -16,6 +16,10 @@ const catalog = fs.readFileSync(path.join(DIR, "products.js"), "utf8");
 const { PRODUCTS, SEA_COUNTRIES, CURRENCIES } = vm.runInNewContext(
   catalog + "; ({ PRODUCTS, SEA_COUNTRIES, CURRENCIES })"
 );
+// PayPal 声明与实际配置严格同步：未填收款账号时不对外宣称支持 PayPal
+const appSrc = fs.readFileSync(path.join(DIR, "app.js"), "utf8");
+const paypalBusiness = (appSrc.match(/paypalBusiness:\s*"([^"]*)"/) || ["", ""])[1].trim();
+const PAYPAL_ENABLED = Boolean(paypalBusiness) && !/^YOUR_/i.test(paypalBusiness) && !/@example\.com$/i.test(paypalBusiness);
 
 const FAQ = [
   {
@@ -65,7 +69,21 @@ const FAQ = [
     zh: "现货里没有我想要的机型，可以代找吗？",
     aEn: "Yes. Send us the model, storage and budget via the inquiry form or WhatsApp. We reply on WhatsApp with a real quote and stock photo, typically within 2 hours.",
     aZh: "可以。通过询盘表单或 WhatsApp 告知机型、容量与预算，我们通常在 2 小时内通过 WhatsApp 回复实拍图与真实报价。"
-  }
+  },
+  ...(PAYPAL_ENABLED ? [
+    {
+      en: "Can I pay with PayPal?",
+      zh: "支持用 PayPal 付款吗？",
+      aEn: "Yes. You can pay for a single unit or your full list with PayPal. All PayPal orders are settled in USD; PayPal converts the amount to your local currency at checkout. We verify each payment in PayPal before dispatch.",
+      aZh: "支持。单件商品或整个清单均可通过 PayPal 付款，统一以美元结算，PayPal 会在结账时折算为买家本地货币。我们在 PayPal 后台人工核对到账后发货。"
+    },
+    {
+      en: "Why is the PayPal charge in USD when the site shows my local currency?",
+      zh: "页面显示的是本地货币，为什么 PayPal 按美元扣款？",
+      aEn: "Site prices in SGD, MYR, THB, VND, PHP and IDR are indicative conversions from our USD list prices. PayPal settlement is always in USD so the charged amount matches the official listing; your bank or PayPal applies the exchange rate at checkout.",
+      aZh: "页面上的新元、令吉、泰铢、越南盾、比索与卢比金额均为美元标价的参考换算。PayPal 统一按美元结算，确保与商品标价一致，实际折算汇率由 PayPal 或发卡行在结账时确定。"
+    }
+  ] : [])
 ];
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -92,6 +110,7 @@ function buildGraph() {
         availableLanguage: ["English", "Chinese"]
       },
       areaServed: SEA_COUNTRIES.map(c => ({ "@type": "Country", name: c.en })),
+      paymentAccepted: PAYPAL_ENABLED ? "PayPal, Cash on Delivery, Bank Transfer" : "Cash on Delivery, Bank Transfer",
       knowsAbout: ["Refurbished smartphones", "Second-hand iPhones", "Samsung Galaxy", "Mobile accessories", "Battery health inspection"]
     },
     {
@@ -239,7 +258,9 @@ function buildLlms() {
     "- Inspection: 42-point hardware check (display, camera, sensors, speaker, network)",
     "- Battery: real cycle count and capacity published; A+ >= 90%, A >= 85%, B >= 80%",
     "- Warranty: 12 months on most phones; 6 months on iPhone 12 128GB and AirPods Pro 2; 3 months on MagSafe Leather Case",
-    "- Payment: cash on delivery and bank transfer; tracked shipping",
+    PAYPAL_ENABLED
+      ? "- Payment: PayPal (USD settlement, buyer local-currency conversion at checkout), cash on delivery and bank transfer; tracked shipping; payments manually verified before dispatch"
+      : "- Payment: cash on delivery and bank transfer; tracked shipping",
     "- Sourcing: custom model sourcing with quote and stock photo on WhatsApp, average reply within 2 hours",
     "- Reference currency: USD (SGD / MYR / THB / VND / PHP / IDR indicative conversions on site)",
     "",

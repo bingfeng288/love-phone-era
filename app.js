@@ -1,9 +1,12 @@
 /* Love Phone Era — 商品展示 + 线上获客交互
  * SITE_CONFIG.whatsappNumber 为店铺 WhatsApp 号码（国际区号开头，不含 + 号）。
+ * SITE_CONFIG.paypalBusiness 为 PayPal 收款邮箱或 Merchant Account ID（留空时 PayPal 按钮提示未启用）。
  */
 const SITE_CONFIG = {
   whatsappNumber: "8618336972050",
-  storeName: "Love Phone Era"
+  storeName: "Love Phone Era",
+  paypalBusiness: "",
+  paypalMode: "live"
 };
 
 const STORAGE = {
@@ -41,6 +44,8 @@ const I18N = {
     countryRequired: "Please select your country",
     modelRequired: "Please enter the model you want",
     currencyNote: "Indicative rate only",
+    paypalNotConfigured: "PayPal checkout is not enabled yet. Please inquire on WhatsApp first.",
+    paypalNoItems: "Add at least one item before paying.",
     selectCountry: "Select country",
     leadCountry: (country) => country,
     waGeneral: "Hi Love Phone Era, I'd like to ask about your available phones and accessories.",
@@ -74,6 +79,8 @@ const I18N = {
     countryRequired: "请选择所在国家",
     modelRequired: "请填写意向机型",
     currencyNote: "仅参考汇率",
+    paypalNotConfigured: "PayPal 收款尚未启用，请先通过 WhatsApp 询盘。",
+    paypalNoItems: "请至少选择一件商品后再付款。",
     selectCountry: "请选择国家",
     leadCountry: (country) => country,
     waGeneral: "你好 Love Phone Era，想咨询一下当前的二手手机与配件现货。",
@@ -391,6 +398,7 @@ function renderShortlist() {
     body.innerHTML = `<p style="color:var(--muted);font-size:13px">${state.lang === "zh" ? "清单为空。点击商品卡片上的心形或询盘按钮添加。" : "Your list is empty. Tap the heart on any product to add it."}</p>`;
     document.getElementById("shortlistTotal").textContent = formatPrice(0);
     document.getElementById("drawerWa").disabled = true;
+    document.getElementById("drawerPaypal").disabled = true;
     return;
   }
   let total = 0;
@@ -410,6 +418,7 @@ function renderShortlist() {
   }).join("");
   document.getElementById("shortlistTotal").textContent = formatPrice(total);
   document.getElementById("drawerWa").disabled = false;
+  document.getElementById("drawerPaypal").disabled = false;
 }
 function openDrawer() {
   renderShortlist();
@@ -419,6 +428,14 @@ function openDrawer() {
 function closeDrawer() {
   document.getElementById("shortlistDrawer").hidden = true;
   document.body.style.overflow = "";
+}
+
+/* ---------- PayPal 结算 ---------- */
+function handlePaypalCheckout(items) {
+  if (!paypalEnabled()) { showToast(t("paypalNotConfigured")); return; }
+  if (!Array.isArray(items) || items.length === 0) { showToast(t("paypalNoItems")); return; }
+  const res = submitPayPalCart(items, { lang: state.lang });
+  if (!res.ok) showToast(res.reason === "empty" ? t("paypalNoItems") : t("paypalNotConfigured"));
 }
 
 /* ---------- 表单与线索 ---------- */
@@ -524,6 +541,7 @@ function init() {
   updateWaLinks();
   setFilter(state.category, state.brand);
   renderShortlist();
+  paypalBanner(state.lang);
 
   if (sku) {
     const target = PRODUCTS.find(p => p.sku === sku || p.id === sku);
@@ -622,6 +640,9 @@ function init() {
     if (state.activeProduct) toggleShortlist(state.activeProduct.id);
     closeModal();
   });
+  document.getElementById("modalPaypal").addEventListener("click", () => {
+    if (state.activeProduct) handlePaypalCheckout([state.activeProduct]);
+  });
 
   document.getElementById("openShortlist").addEventListener("click", openDrawer);
   document.getElementById("closeDrawer").addEventListener("click", closeDrawer);
@@ -644,6 +665,12 @@ function init() {
     if (!lines.length) return;
     window.open(waUrl(t("waShortlist", lines)), "_blank", "noopener");
     showToast(t("copied"));
+  });
+  document.getElementById("drawerPaypal").addEventListener("click", () => {
+    const items = state.shortlist
+      .map(id => PRODUCTS.find(x => x.id === id))
+      .filter(Boolean);
+    handlePaypalCheckout(items);
   });
 
   document.getElementById("inquiryForm").addEventListener("submit", e => {
