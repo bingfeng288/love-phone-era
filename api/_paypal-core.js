@@ -133,13 +133,28 @@ async function captureOrder(orderId) {
   const pu = (data.purchase_units || [])[0] || {};
   const cap = ((pu.payments || {}).captures || [])[0] || {};
   if (!cap.id) throw new PayPalError(502, "Capture ID missing in PayPal response");
+  // 实测：Orders v2 capture 响应不一定回显 invoice_id，但 GET /v2/checkout/orders/{id} 会返回。
+  // 缺 invoiceId 时补查一次订单详情，保证前端能把本地留痕从 awaiting_capture 更新为 captured。
+  let invoiceId = pu.invoice_id || pu.custom_id || pu.reference_id || "";
+  if (!invoiceId) {
+    try {
+      const detailResp = await fetch(`${e.apiBase}/v2/checkout/orders/${encodeURIComponent(orderId)}`, {
+        headers: { Authorization: "Bearer " + token }
+      });
+      if (detailResp.ok) {
+        const detail = await detailResp.json().catch(() => ({}));
+        const dpu = (detail.purchase_units || [])[0] || {};
+        invoiceId = dpu.invoice_id || dpu.custom_id || dpu.reference_id || "";
+      }
+    } catch (_) { /* 补查失败不影响已完成的资金捕获结果 */ }
+  }
   return {
     orderId: data.id,
     captureId: cap.id,
     status: data.status,
     totalUsd: cap.amount ? cap.amount.value : pu.amount ? pu.amount.value : "",
     currency: cap.amount ? cap.amount.currency_code : "USD",
-    invoiceId: pu.invoice_id || pu.custom_id || ""
+    invoiceId
   };
 }
 

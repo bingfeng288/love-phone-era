@@ -132,6 +132,36 @@ function restoreEnv() {
     assert.strictEqual(r.totalUsd, "689.00");
     await assert.rejects(() => core.captureOrder("bad!id"), /Invalid orderId/);
   });
+  await checkAsync("capture 响应缺 invoice_id 时回查订单详情补齐", async () => {
+    const originalFetch = global.fetch;
+    const detailCalls = [];
+    global.fetch = async (url) => {
+      if (url.endsWith("/v1/oauth2/token")) return tokenResp;
+      if (url.includes("/capture")) return {
+        ok: true,
+        json: async () => ({
+          id: "5Y1234567ABCDEFG", status: "COMPLETED",
+          purchase_units: [{
+            amount: { currency_code: "USD", value: "719.00" },
+            payments: { captures: [{ id: "CAPTURE-002", status: "COMPLETED", amount: { currency_code: "USD", value: "719.00" } }] }
+          }]
+        })
+      };
+      if (url.endsWith("/v2/checkout/orders/5Y1234567ABCDEFG")) {
+        detailCalls.push(url);
+        return { ok: true, json: async () => ({ purchase_units: [{ invoice_id: "LPE-20261229-DEF456" }] }) };
+      }
+      throw new Error("Unexpected URL: " + url);
+    };
+    try {
+      const r = await core.captureOrder("5Y1234567ABCDEFG");
+      assert.strictEqual(r.invoiceId, "LPE-20261229-DEF456");
+      assert.strictEqual(r.captureId, "CAPTURE-002");
+      assert.strictEqual(detailCalls.length, 1);
+    } finally {
+      global.fetch = originalFetch;
+    }
+  });
 
   /* ---- 3. Vercel Function 路由级 ---- */
   await checkAsync("GET /api/paypal-config 只返回公开字段，不泄露 clientSecret", async () => {
