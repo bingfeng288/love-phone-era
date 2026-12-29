@@ -432,8 +432,13 @@ function closeDrawer() {
 
 /* ---------- PayPal 结算 ---------- */
 function handlePaypalCheckout(items) {
-  if (!paypalEnabled()) { showToast(t("paypalNotConfigured")); return; }
   if (!Array.isArray(items) || items.length === 0) { showToast(t("paypalNoItems")); return; }
+  // 优先官方 Orders v2 + SDK v6（服务端按 SKU 算价）；未就绪时回退 Standard 表单
+  if (typeof isOfficialCheckoutReady === "function" && isOfficialCheckoutReady()) {
+    const official = payOfficialCheckout(items, { lang: state.lang });
+    if (official.ok) return;
+  }
+  if (!paypalEnabled()) { showToast(t("paypalNotConfigured")); return; }
   const res = submitPayPalCart(items, { lang: state.lang });
   if (!res.ok) showToast(res.reason === "empty" ? t("paypalNoItems") : t("paypalNotConfigured"));
 }
@@ -542,6 +547,7 @@ function init() {
   setFilter(state.category, state.brand);
   renderShortlist();
   paypalBanner(state.lang);
+  if (typeof initOfficialCheckout === "function") initOfficialCheckout();
 
   if (sku) {
     const target = PRODUCTS.find(p => p.sku === sku || p.id === sku);
