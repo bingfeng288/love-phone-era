@@ -16,10 +16,15 @@ const catalog = fs.readFileSync(path.join(DIR, "products.js"), "utf8");
 const { PRODUCTS, SEA_COUNTRIES, CURRENCIES } = vm.runInNewContext(
   catalog + "; ({ PRODUCTS, SEA_COUNTRIES, CURRENCIES })"
 );
-// PayPal 声明与实际配置严格同步：未填收款账号时不对外宣称支持 PayPal
+// PayPal 声明与实际配置严格同步：未配置时不对外宣称支持 PayPal
+// 两条路径：① Standard 回退 paypalBusiness；② 官方 Checkout 的 Vercel Env
+// 生成静态 SEO 资产时推荐显式 PAYPAL_ENABLED=true，避免把 Secret 带进本地命令历史
 const appSrc = fs.readFileSync(path.join(DIR, "app.js"), "utf8");
 const paypalBusiness = (appSrc.match(/paypalBusiness:\s*"([^"]*)"/) || ["", ""])[1].trim();
-const PAYPAL_ENABLED = Boolean(paypalBusiness) && !/^YOUR_/i.test(paypalBusiness) && !/@example\.com$/i.test(paypalBusiness);
+const businessConfigured = Boolean(paypalBusiness) && !/^YOUR_/i.test(paypalBusiness) && !/@example\.com$/i.test(paypalBusiness);
+const officialConfigured = process.env.PAYPAL_ENABLED === "true" ||
+  Boolean((process.env.PAYPAL_CLIENT_ID || "").trim() && (process.env.PAYPAL_CLIENT_SECRET || "").trim());
+const PAYPAL_ENABLED = businessConfigured || officialConfigured;
 
 const FAQ = [
   {
